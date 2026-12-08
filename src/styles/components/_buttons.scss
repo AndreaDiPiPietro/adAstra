@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+// Pulsante principale (es. "Invia")
+.primary {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: $radius-pill;
+  background: $color-primary-bg;
+  color: $color-primary-text;
+  padding: 15px 20px;
+  font-weight: 700;
+  margin-top: 19px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+// Pulsante secondario a pillola (colori, "Cancella", "Annulla")
+.chip {
+  border: 1px solid $color-chip-border;
+  border-radius: $radius-pill;
+  padding: 9px 12px;
+  background: $color-chip-bg;
+  color: $color-chip-text;
+  cursor: pointer;
+
+  &.selected {
+    border-color: #fff;
+    background: $color-chip-selected-bg;
+  }
+}

@@ -1,0 +1,498 @@
+@use "sass:color";
+
+// Dashboard admin: grafica sobria, indipendente dal sito dell'esperienza
+
+$bg: #f2f3f5;
+$card: #ffffff;
+$border: #d4d7dc;
+$border-strong: #b9bec6;
+$text: #1f2328;
+$muted: #6b7280;
+$primary: #2f5bd3;
+$danger: #c62828;
+$success: #1e9e4a;
+$row-hover: #f7f8fa;
+$row-selected: #eef3ff;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: $bg;
+  color: $text;
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.busy {
+  cursor: progress;
+}
+
+.muted {
+  color: $muted;
+}
+
+// Card richiesta: bianca, padding 8px, bordo grigio 1px, raggio 8px
+.card {
+  padding: 8px;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 8px;
+}
+
+// ---------------------------------------------------------------------------
+// Pulsanti e campi
+// ---------------------------------------------------------------------------
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid $border-strong;
+  border-radius: 6px;
+  background: $card;
+  color: $text;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: $row-hover;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 1px;
+  }
+}
+
+.btn-primary {
+  border-color: $primary;
+  background: $primary;
+  color: #fff;
+
+  &:hover {
+    background: color.adjust($primary, $lightness: -6%);
+  }
+}
+
+.btn-danger {
+  border-color: $danger;
+  background: $danger;
+  color: #fff;
+
+  &:hover {
+    background: color.adjust($danger, $lightness: -6%);
+  }
+}
+
+.btn-danger-outline {
+  border-color: rgba($danger, 0.45);
+  color: $danger;
+
+  &:hover {
+    background: rgba($danger, 0.06);
+  }
+}
+
+.btn-tick {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: $success;
+  background: $success;
+  color: #fff;
+
+  &:hover {
+    background: color.adjust($success, $lightness: -6%);
+  }
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+  padding: 6px 10px;
+  border: 1px solid $border-strong;
+  border-radius: 6px;
+  background: $card;
+  color: $text;
+  font: inherit;
+
+  &:focus {
+    outline: 2px solid $primary;
+    outline-offset: -1px;
+  }
+}
+
+select:disabled {
+  color: $muted;
+  background: $bg;
+  cursor: not-allowed;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: $primary;
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------------------
+// Accesso
+// ---------------------------------------------------------------------------
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 48px);
+}
+
+.login-card {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  padding: 24px;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  input {
+    font-weight: 400;
+  }
+
+  .error {
+    min-height: 1.45em;
+    margin: 0;
+    color: $danger;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tabella
+// ---------------------------------------------------------------------------
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+}
+
+// Titolo "Contributi" con accanto la dropdown degli eventi
+.topbar-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  select {
+    min-width: 180px;
+  }
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 8px;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  min-height: 1.45em;
+  margin: 0 4px 8px;
+  color: $muted;
+
+  &.error {
+    color: $danger;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px;
+  border-bottom: 1px solid $border;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: $muted;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+tbody tr {
+  &:hover {
+    background: $row-hover;
+  }
+
+  &.selected {
+    background: $row-selected;
+  }
+
+  &:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.col-check {
+  width: 36px;
+}
+
+.col-date,
+.col-event {
+  white-space: nowrap;
+}
+
+.col-message {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.col-actions {
+  width: 1%;
+  white-space: nowrap;
+
+  .btn + .btn {
+    margin-left: 6px;
+  }
+}
+
+.editor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Modale di conferma
+// ---------------------------------------------------------------------------
+
+.confirm {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: $card;
+  color: $text;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+
+  &::backdrop {
+    background: rgba(17, 24, 39, 0.4);
+  }
+}
+
+.confirm-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.confirm-detail {
+  margin: 0 0 20px;
+  color: $muted;
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Finestra con il testo generato da Gemini
+.result {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.result-text {
+  max-height: 60vh;
+  margin-bottom: 20px;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: 6px;
+  background: $bg;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+// Spinner accanto a "Genera Prosa" / "Genera Poesia" durante la generazione
+.spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid $border;
+  border-top-color: $primary;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Storico poesie
+// ---------------------------------------------------------------------------
+
+.poem-history {
+  margin-top: 16px;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 8px;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  select {
+    min-width: 180px;
+  }
+}
+
+.poem-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.poem-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px;
+  border-bottom: 1px solid $border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background: $row-hover;
+  }
+}
+
+.poem-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.poem-meta {
+  font-size: 12px;
+}
+
+.poem-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+}
+
+.poem-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+// Etichetta "Poesia" / "Prosa" nello storico
+.kind-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: $text;
+  background: $row-selected;
+}
+
+.kind-prosa {
+  background: #fdf1dc;
+}

@@ -1,0 +1,19 @@
+@use "../abstracts" as *;
+
+:root {
+  font-family: $font-sans;
+  color: $color-text;
+  background: $color-bg;
+  font-synthesis: none;
+
+  // Nuvole dei pulsanti d'azione
+  --cloud-outline: #{$color-cloud-outline};
+  --cloud-text: #{$color-ink};
+  --cloud-glass: rgba(180, 150, 220, 0.08);
+  --cloud-blur: 14px;
+
+  // Pannello del messaggio sopra il video (senza sfocatura dello sfondo)
+  --interaction-glass: rgba(24, 18, 42, 0.62);
+  --interaction-border: rgba(255, 255, 255, 0.18);
+  --interaction-text: #{$color-ink};
+}

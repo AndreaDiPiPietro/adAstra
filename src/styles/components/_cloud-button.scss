@@ -1,0 +1,64 @@
+@use "../abstracts" as *;
+
+// Pulsante a forma di nuvola: vetro smerigliato + contorno SVG + icona
+.cloud-button {
+  @include flex-center;
+  position: relative;
+  isolation: isolate;
+
+  width: 48px;
+  height: 36px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none;
+
+  cursor: pointer;
+  color: var(--cloud-text);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s ease;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+// Vetro smerigliato ritagliato con la maschera a nuvola
+.cloud-glass {
+  @include cover;
+  @include backdrop(blur(var(--cloud-blur)));
+  @include mask-fill("/cloud-mask.svg");
+  z-index: 0;
+  pointer-events: none;
+  background: var(--cloud-background);
+}
+
+// Contorno
+.cloud-outline {
+  @include cover;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--cloud-outline);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+// Icona centrata
+.cloud-label {
+  @include flex-center;
+  position: relative;
+  z-index: 2;
+  color: var(--cloud-text);
+  font-size: 17px;
+  line-height: 1;
+  transform: none;
+  pointer-events: none;
+}

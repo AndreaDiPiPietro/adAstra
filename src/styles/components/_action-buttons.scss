@@ -1,0 +1,36 @@
+@use "../abstracts" as *;
+
+// Gruppo dei pulsanti a nuvola: nascosto finché il video non arriva al momento giusto
+.action-buttons {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  z-index: $z-actions;
+
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(50px);
+  pointer-events: none;
+
+  &.visible {
+    visibility: visible;
+    pointer-events: auto;
+    animation: buttons-slide-up 0.8s ease-out forwards;
+  }
+}
+
+@keyframes buttons-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

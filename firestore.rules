@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = utente con login email/password il cui UID ha un documento in
+    // /admins/{uid}. Il documento si crea a mano dalla console Firebase
+    // (Firestore → collezione "admins" → ID documento = UID dell'utente).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Elenco admin: nessuno può leggerlo o modificarlo dal sito, a parte il
+    // proprio documento (serve alla dashboard per sapere se l'utente è admin).
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /events/{eventId}/submissions/{submissionId} {
+      // Visitatori: possono solo creare il proprio contributo, da utenti anonimi.
+      // Eventi non segreti: predisporre un controllo sullo stato dell'evento
+      // e antiflood prima della pubblicazione aperta.
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && eventId.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && request.resource.data.keys().hasOnly(['ownerUid','drawing','message','createdAt'])
+        && request.resource.data.keys().hasAll(['ownerUid','drawing','message','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.drawing is string
+        && request.resource.data.drawing.size() <= 200000
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.createdAt == request.time;
+
+      // Dashboard: solo gli admin leggono i contributi di un evento.
+      allow read: if isAdmin();
+
+      // Dashboard: gli admin possono modificare il testo o il disegno, mantenendo
+      // la stessa struttura e gli stessi limiti; autore e data restano invariati.
+      allow update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['ownerUid','drawing','message','createdAt'])
+        && request.resource.data.keys().hasAll(['ownerUid','drawing','message','createdAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.drawing is string
+        && request.resource.data.drawing.size() <= 200000
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 300;
+
+      // Dashboard: gli admin possono cancellare i contributi.
+      allow delete: if isAdmin();
+    }
+
+    // Storico dei testi generati dalla dashboard (poesie e prose, campo "kind").
+    // eventId "" = da tutti gli eventi.
+    // Solo gli admin le leggono, le creano e le cancellano; non si modificano.
+    match /poems/{poemId} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind','eventId','text','sourceCount','model','createdBy','createdAt'])
+        && request.resource.data.keys().hasAll(['kind','eventId','text','sourceCount','model','createdBy','createdAt'])
+        && request.resource.data.kind in ['poesia', 'prosa']
+        && request.resource.data.eventId is string
+        && request.resource.data.eventId.matches('^[a-zA-Z0-9_-]{0,60}$')
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 20000
+        && request.resource.data.sourceCount is int
+        && request.resource.data.model is string
+        && request.resource.data.model.size() <= 100
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+    }
+
+    // Dashboard: lettura di tutti i contributi di tutti gli eventi in una sola
+    // query (collectionGroup("submissions")), sempre solo per gli admin.
+    match /{path=**}/submissions/{submissionId} {
+      allow read: if isAdmin();
+    }
+  }
+}

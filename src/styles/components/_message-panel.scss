@@ -1,0 +1,100 @@
+@use "../abstracts" as *;
+
+// Pannello compatto per il messaggio (estende .interaction-panel), al centro dello schermo
+.message-panel {
+  min-height: 0;
+
+  // Campo e pulsanti sulla stessa riga; × sopra, eventuali avvisi sotto
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head"
+    "input actions"
+    "status status";
+  align-items: stretch;
+  column-gap: 8px;
+
+  .interaction-heading {
+    grid-area: head;
+  }
+
+  input {
+    grid-area: input;
+  }
+
+  .interaction-status {
+    grid-area: status;
+  }
+
+  .interaction-actions {
+    grid-area: actions;
+    align-items: stretch;
+
+    // Stessa altezza del campo di testo
+    button {
+      display: flex;
+      align-items: center;
+      padding-block: 0;
+    }
+  }
+
+  // Centrato: entra ed esce sul posto, invece che dall'angolo in basso a destra
+  animation-name: message-enter;
+
+  &.closing {
+    animation-name: message-exit;
+  }
+
+  // Senza titolo resta solo la ×, allineata a destra
+  .interaction-heading {
+    justify-content: flex-end;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+
+    border: 1px solid rgba($color-accent, 0.35);
+    border-radius: $radius-sm;
+    background: rgba(25, 18, 45, 0.18);
+    color: var(--interaction-text);
+
+    // 16px: sotto questa misura iPhone ingrandisce la pagina quando si tocca il campo
+    font-size: 16px;
+    outline: none;
+
+    &::placeholder {
+      color: rgba($color-ink, 0.6);
+    }
+
+    &:focus {
+      border-color: $color-accent;
+    }
+  }
+}
+
+@keyframes message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes message-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}

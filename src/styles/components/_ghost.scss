@@ -1,0 +1,118 @@
+@use "../abstracts" as *;
+
+// Livello sopra il video: non intercetta i click (play/pausa continua a funzionare)
+.ghost-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+
+  &.paused .ghost-message,
+  &.paused .ghost-char {
+    animation-play-state: paused;
+  }
+}
+
+// Solo la scritta, al centro dello schermo: compare, scivola un poco in alto a destra
+.ghost-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(80%, 900px);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(24px, 4.2vw, 52px);
+  line-height: 1.25;
+  color: #fff7fd;
+  text-shadow:
+    0 0 12px rgba(255, 255, 255, 0.45),
+    0 0 32px rgba(255, 255, 255, 0.2);
+
+  animation: ghost-drift 7s cubic-bezier(0.25, 0.6, 0.35, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.ghost-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+// Ogni lettera, al suo turno, si dissolve in fumo (ritardo e direzione impostati da ghost.ts)
+.ghost-char {
+  display: inline-block;
+  animation: ghost-smoke 2s ease-out both;
+  animation-delay: 3.6s;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes ghost-drift {
+  0% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+
+  14% {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(calc(-50% + 70px), calc(-50% - 60px)) scale(1);
+  }
+}
+
+@keyframes ghost-smoke {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+
+  35% {
+    opacity: 0.85;
+    filter: blur(3px);
+    text-shadow:
+      0 0 18px rgba(255, 255, 255, 0.7),
+      0 0 40px rgba(255, 255, 255, 0.35);
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(16px);
+    text-shadow: 0 0 60px rgba(255, 255, 255, 0.4);
+    transform: translate(var(--dx, 20px), var(--dy, -40px)) rotate(var(--rot, 0deg)) scale(1.8);
+  }
+}
+
+// Movimento ridotto: la scritta compare e svanisce, senza fumo né spostamenti
+@media (prefers-reduced-motion: reduce) {
+  .ghost-message {
+    animation-name: ghost-fade;
+  }
+
+  .ghost-char {
+    animation: none;
+  }
+
+  @keyframes ghost-fade {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+
+    15%,
+    70% {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+}

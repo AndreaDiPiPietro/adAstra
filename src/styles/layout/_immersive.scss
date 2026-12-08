@@ -1,0 +1,71 @@
+@use "../abstracts" as *;
+
+// Distanza dai bordi che rispetta notch e home indicator
+$edge: 16px;
+$safe-top: max(20px, env(safe-area-inset-top));
+$safe-right: max($edge, env(safe-area-inset-right));
+$safe-bottom: max($edge, env(safe-area-inset-bottom));
+$safe-left: max($edge, env(safe-area-inset-left));
+
+// Modalità schermo pieno, attivata da "entra nel sogno" (classe su <html>)
+.is-immersive {
+  &,
+  body {
+    overflow: hidden;
+  }
+
+  // Il video esce dalla colonna centrale e copre tutto il viewport
+  .video-container {
+    position: fixed;
+    inset: 0;
+    z-index: $z-immersive;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+
+    video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+    }
+  }
+
+  // Controlli lontani dai bordi "fisici" dell'iPhone
+  .action-buttons {
+    right: $safe-right;
+    bottom: $safe-bottom;
+  }
+
+  // Pannello del messaggio: al centro esatto dello schermo
+  .interaction-root:not(:has(.drawing-panel)) {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(420px, calc(100vw - #{$edge * 2}));
+    transform: translate(-50%, -50%);
+  }
+
+  .play-button,
+  .pause-button {
+    left: $safe-left;
+    bottom: $safe-bottom;
+  }
+
+  // Avviso "video mancante": sopra il video, in alto al centro.
+  // Niente backdrop-filter sopra il video: in Chrome può congelarne l'immagine.
+  #video-warning {
+    position: fixed;
+    top: $safe-top;
+    left: 50%;
+    z-index: $z-immersive + 1;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: $radius-pill;
+    background: rgba($color-bg, 0.85);
+    pointer-events: none;
+  }
+}

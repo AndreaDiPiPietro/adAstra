@@ -1,0 +1,30 @@
+@use "../abstracts" as *;
+
+// Sfondo a tutta pagina che centra il contenuto
+.stage {
+  @include flex-center;
+  min-height: 100dvh;
+  padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 27%, $color-bg-glow 0, $color-bg-mid 55%, $color-bg 90%);
+}
+
+// Colonna centrale con testo e video
+.panel {
+  width: 100%;
+  max-width: 470px;
+  text-align: center;
+  padding: 18px 10px;
+
+  p {
+    color: $color-text-muted;
+    line-height: 1.6;
+  }
+}
+
+// Note e messaggi di stato sotto il video
+.small {
+  font-size: 0.8rem;
+  color: $color-text-small;
+  margin-top: 12px;
+  line-height: 1.5;
+}

@@ -1,0 +1,23 @@
+// Punto d'ingresso degli stili. L'ordine conta: i pannelli specifici
+// (disegno, messaggio) devono venire dopo il pannello base.
+
+// Base
+@use "base/root";
+@use "base/reset";
+
+// Layout
+@use "layout/stage";
+
+// Componenti
+@use "components/buttons";
+@use "components/video-player";
+@use "components/ghost";
+@use "components/action-buttons";
+@use "components/cloud-button";
+@use "components/interaction-panel";
+@use "components/drawing-panel";
+@use "components/message-panel";
+@use "components/intro";
+
+// Modalità schermo pieno: per ultima, perché adatta i componenti sopra
+@use "layout/immersive";

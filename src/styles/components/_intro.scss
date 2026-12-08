@@ -1,0 +1,351 @@
+@use "../abstracts" as *;
+
+// Schermata iniziale a tutto schermo, sopra l'esperienza
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: $z-intro;
+  display: flex;
+  align-items: center;
+  // Le slide più lunghe possono scorrere su schermi bassi (telefono in orizzontale)
+  overflow-x: hidden;
+  overflow-y: auto;
+  @include safe-area-padding(24px);
+  padding-left: max(clamp(24px, 13vw, 200px), env(safe-area-inset-left));
+
+  background:
+    radial-gradient(ellipse 70% 60% at 28% 42%, rgba($intro-bg-glow, 0.75), transparent 70%),
+    linear-gradient(115deg, $intro-bg 0%, $intro-bg-deep 100%);
+  color: $intro-author;
+
+  // Immagine sulla destra, sfumata verso il testo (opzionale, vedi INTRO in config.ts)
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 30%;
+    background: var(--intro-image, none) center / cover no-repeat;
+    opacity: 0.4;
+    mix-blend-mode: luminosity;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+    mask-image: linear-gradient(to right, transparent, #000 45%);
+    pointer-events: none;
+  }
+
+  // Leggera vignettatura ai bordi
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+  }
+
+  &.leaving {
+    animation: intro-leave 0.9s ease-in forwards;
+    pointer-events: none;
+  }
+}
+
+.intro-content {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  // Rientro della seconda riga del titolo, a cui si allinea il resto
+  --intro-indent: clamp(70px, 14.4vw, 147px);
+
+  // Gli elementi entrano uno dopo l'altro
+  > * {
+    animation: intro-rise 1.1s $ease-out-expo both;
+  }
+
+  @for $i from 1 through 5 {
+    > :nth-child(#{$i}) {
+      animation-delay: 0.15s + ($i - 1) * 0.18s;
+    }
+  }
+}
+
+// "Un sogno da attraversare ad occhi aperti", sotto il titolo
+.intro-subtitle {
+  margin: 20px 0 0 var(--intro-indent);
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.35;
+  color: $intro-teal;
+}
+
+.intro-title {
+  // La sfumatura è uno sfondo ritagliato sul testo: il riquadro deve contenere
+  // tutta la riga più lunga, più la sporgenza dell'ultima lettera in corsivo.
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  padding: 0 0.15em 0.08em 0;
+  font-family: $font-serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 92px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+
+  background: linear-gradient(100deg, $intro-mint 10%, $intro-teal 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba($intro-teal, 0.35));
+
+  span {
+    display: block;
+  }
+
+  // La seconda riga è rientrata
+  span + span {
+    padding-left: var(--intro-indent);
+  }
+}
+
+.intro-author {
+  margin: 10px 0 0 var(--intro-indent);
+  font-family: $font-serif;
+  font-weight: 700;
+  font-size: clamp(14px, 1.6vw, 18px);
+  letter-spacing: 0.04em;
+  color: $intro-author;
+}
+
+.intro-cta {
+  margin-top: clamp(40px, 8vh, 72px);
+  margin-left: var(--intro-indent);
+  padding: 14px 32px;
+
+  border: 1.5px solid rgba($intro-teal, 0.75);
+  border-radius: $radius-pill;
+  background: rgba($intro-bg-deep, 0.55);
+  color: #f2f7ee;
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(16px, 1.7vw, 19px);
+  cursor: pointer;
+
+  box-shadow:
+    0 0 18px rgba($intro-teal, 0.45),
+    inset 0 0 12px rgba($intro-teal, 0.15);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease,
+    background-color 0.3s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba($intro-bg, 0.75);
+    box-shadow:
+      0 0 30px rgba($intro-teal, 0.7),
+      inset 0 0 14px rgba($intro-teal, 0.25);
+    outline: none;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.intro-hint {
+  margin: 12px 0 0 calc(var(--intro-indent) - 8px);
+  font-size: 12px;
+  color: $intro-hint;
+  opacity: 0.85;
+}
+
+// Uscita della schermata iniziale o di una slide prima di mostrare la successiva
+.intro-content.fading-out,
+.intro-slide.fading-out {
+  animation: intro-fade-out 0.45s ease-in forwards;
+}
+
+@keyframes intro-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+    filter: blur(6px);
+  }
+}
+
+// Slide di testo dopo "entra nel sogno"
+.intro-slide {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  // margin auto (invece del solo align-items) evita di tagliare il testo se scorre
+  margin-block: auto;
+  padding-block: 24px;
+
+  > * {
+    animation: intro-rise 1.1s $ease-out-expo both;
+  }
+
+  @for $i from 1 through 6 {
+    > :nth-child(#{$i}) {
+      animation-delay: 0.1s + ($i - 1) * 0.2s;
+    }
+  }
+
+  .intro-cta {
+    margin: clamp(16px, 4vh, 40px) 0 0;
+  }
+}
+
+// Titolo della slide, nello stesso stile (corsivo con sfumatura) del titolo principale
+.intro-slide-title {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 clamp(14px, 3vh, 24px);
+  padding: 0 0.12em 0.06em 0;
+  font-family: $font-serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(28px, 4.6vw, 46px);
+  line-height: 1.1;
+
+  background: linear-gradient(100deg, $intro-mint 10%, $intro-teal 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.intro-slide-text {
+  margin: 0 0 1em;
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(17px, 2.1vw, 23px);
+  line-height: 1.6;
+  color: $intro-author;
+  text-wrap: pretty;
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+// Schermi bassi (telefono in orizzontale): testo più compatto
+@media (max-height: 500px) {
+  .intro-slide-title {
+    margin-bottom: 10px;
+    font-size: 26px;
+  }
+
+  .intro-slide-text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+// "Ruota il telefono": in basso a destra, solo su touch in verticale
+.intro-rotate {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 1;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: $font-mono;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: $intro-hint;
+  opacity: 0.7;
+  animation: intro-rise 1.1s $ease-out-expo 1.1s both;
+
+  svg {
+    flex: none;
+    color: $intro-teal;
+    animation: intro-rotate-nudge 2.4s ease-in-out 2s infinite;
+  }
+
+  @media (orientation: portrait) and (pointer: coarse) {
+    display: flex;
+  }
+}
+
+@keyframes intro-rotate-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: rotate(-90deg);
+  }
+}
+
+// Su schermi stretti il testo si allinea tutto a sinistra
+@media (max-width: 560px) {
+  .intro-content {
+    --intro-indent: 0.6em;
+  }
+
+  .intro-subtitle,
+  .intro-author,
+  .intro-cta,
+  .intro-hint {
+    margin-left: 0;
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+// Il titolo ha già un filtro (bagliore): lo si ripristina a fine animazione
+.intro-content > .intro-title {
+  animation-name: intro-rise-title;
+}
+
+@keyframes intro-rise-title {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-leave {
+  to {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-rotate svg {
+    animation: none;
+  }
+
+  .intro-content > *,
+  .intro-slide > *,
+  .intro-content.fading-out,
+  .intro-slide.fading-out,
+  .intro-rotate,
+  .intro.leaving {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+}

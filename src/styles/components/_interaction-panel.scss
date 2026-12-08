@@ -1,0 +1,119 @@
+@use "../abstracts" as *;
+
+// Contenitore dei pannelli (in basso a destra sopra il video)
+.interaction-root {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: $z-panel;
+  width: 52%;
+  max-width: 420px;
+  pointer-events: none;
+
+  // Il pannello di disegno occupa tutto lo schermo
+  &:has(.drawing-panel) {
+    position: fixed;
+    inset: 0;
+    z-index: $z-fullscreen;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    pointer-events: auto;
+  }
+}
+
+// Pannello base, condiviso da disegno e messaggio
+// Niente backdrop-filter: sta sopra il video a tutto schermo e in Chrome può
+// congelarne l'immagine. Al suo posto, uno sfondo semitrasparente.
+.interaction-panel {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+
+  border-radius: $radius-xl;
+  border: 1px solid var(--interaction-border);
+  background: var(--interaction-glass);
+  box-shadow: 0 8px 30px rgba(18, 10, 35, 0.14);
+  color: var(--interaction-text);
+
+  pointer-events: auto;
+  animation: interaction-enter 0.45s $ease-out-expo both;
+
+  &.closing {
+    pointer-events: none;
+    animation: interaction-exit 0.3s ease-in forwards;
+  }
+}
+
+.interaction-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.interaction-close {
+  border: none;
+  background: transparent;
+  color: var(--interaction-text);
+  padding: 0 3px;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.interaction-status {
+  margin: 0;
+  font-size: 11px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Comandi inferiori ("Annulla" / "Invia")
+.interaction-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+// Pulsanti compatti dentro i pannelli
+.interaction-actions button,
+.interaction-panel .toolbar button {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+@keyframes interaction-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(45px, 25px, 0) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes interaction-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(45px, 25px, 0) scale(0.96);
+  }
+}

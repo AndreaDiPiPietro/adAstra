@@ -1,0 +1,34 @@
+// backdrop-filter con prefisso per Safari iOS
+@mixin backdrop($filter) {
+  backdrop-filter: $filter;
+  -webkit-backdrop-filter: $filter;
+}
+
+// Maschera con prefisso WebKit, stirata sull'intero elemento
+@mixin mask-fill($url) {
+  mask-image: url($url);
+  -webkit-mask-image: url($url);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+// Padding che rispetta notch e home indicator dell'iPhone
+@mixin safe-area-padding($base) {
+  padding: max($base, env(safe-area-inset-top)) max($base, env(safe-area-inset-right))
+    max($base, env(safe-area-inset-bottom)) max($base, env(safe-area-inset-left));
+}
+
+// Elemento che copre interamente il genitore posizionato
+@mixin cover {
+  position: absolute;
+  inset: 0;
+}
+
+// Contenitore flex centrato
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
